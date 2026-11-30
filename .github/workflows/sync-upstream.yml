@@ -1,0 +1,32 @@
+name: Sync official Flowplan release
+
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Find the newest official release
+        id: release
+        run: |
+          TAG=$(curl -fsSL https://api.github.com/repos/yannicschuller/flowplan/releases/latest | jq -r .tag_name)
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Releasing $TAG"
+
+      - name: Mirror the release into the 'release' branch and copy the tags
+        run: |
+          git init -q .
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add up https://github.com/yannicschuller/flowplan.git
+          git fetch -q --tags up "refs/tags/${{ steps.release.outputs.tag }}:refs/tags/${{ steps.release.outputs.tag }}"
+          git checkout -q -B release "${{ steps.release.outputs.tag }}"
+          git push --force origin release
+          git fetch -q up "+refs/tags/*:refs/tags/*"
+          git push --force origin --tags
