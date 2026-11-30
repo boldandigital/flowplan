@@ -24,9 +24,9 @@ jobs:
           git init -q .
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
           git remote add up https://github.com/yannicschuller/flowplan.git
-          git fetch -q --tags up "refs/tags/${{ steps.release.outputs.tag }}:refs/tags/${{ steps.release.outputs.tag }}"
+          git fetch -q --force --tags up "+refs/tags/*:refs/tags/*"
           git checkout -q -B release "${{ steps.release.outputs.tag }}"
           git push --force origin release
-          git fetch -q up "+refs/tags/*:refs/tags/*"
           git push --force origin --tags
